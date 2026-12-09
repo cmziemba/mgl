@@ -137,6 +137,7 @@ class mglCommandInterface {
             case mglReadTexture: command = mglReadTextureCommand(commandInterface: self)
             case mglCreateTextTexture: command = mglCreateTextTextureCommand(commandInterface: self)
             case mglSetTextRenderingParameters: command = mglSetTextRenderingParametersCommand(commandInterface: self)
+            case mglSetDisplayWarp: command = mglSetDisplayWarpCommand(commandInterface: self, device: device)
             case mglSetRenderTarget: command = mglSetRenderTargetCommand(commandInterface: self)
             case mglSetWindowFrameInDisplay: command = mglSetWindowFrameInDisplayCommand(commandInterface: self)
             case mglGetWindowFrameInDisplay: command = mglGetWindowFrameInDisplayCommand()

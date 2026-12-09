@@ -238,3 +238,8 @@ vertex VertexWithColorOut vertex_with_color(const VertexWithColorIn vertexIn [[ 
 fragment float4 fragment_with_color(VertexWithColorOut in [[stage_in]]) {
     return(float4(in.c, 1));
 }
+
+fragment float4 fragment_displayWarp(VertexTextureOut in [[stage_in]], texture2d<float> scene [[texture(0)]]) {
+    constexpr sampler linearClamp(coord::normalized, address::clamp_to_edge, filter::linear);
+    return scene.sample(linearClamp, in.texCoords);
+}

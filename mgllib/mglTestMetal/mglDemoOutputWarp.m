@@ -1,12 +1,17 @@
-function report = mglDemoOutputWarp(framesPerMode)
-% Windowed demo of explicit full-frame texture warping on one Metal display.
+function report = mglDemoOutputWarp(framesPerMode, presentation)
+% Windowed full-frame warp demo.
 % report = mglDemoOutputWarp();          % animate all three modes
 % report = mglDemoOutputWarp(3);         % quick smoke test
+% report = mglDemoOutputWarp(120, 'renderer'); % one flush per displayed frame
 % Runs with no mgl window open. Uses default device coordinates [-1,1].
 % The demo compares offscreen RGBA pixels and returns onscreen flush records.
-% The explicit scene and display flushes make this a prototype timing measure.
+% In 'explicit' mode (default), the prototype flushes twice per displayed frame.
+% In 'renderer' mode the initial pixel checks exercise the explicit reference,
+% then the animation uses the configured renderer with one flush per frame.
 
 if nargin < 1, framesPerMode = 60; end
+if nargin < 2, presentation = 'explicit'; end
+presentation = validatestring(presentation, {'explicit','renderer'});
 validateattributes(framesPerMode, {'numeric'}, {'scalar','integer','positive','finite'});
 if ~isempty(mglGetParam('activeSockets'))
     error('mgl:warp:window', 'Close the existing mgl window before starting the demo.');
@@ -31,7 +36,9 @@ curved = identity;
 curved(:,2) = 0.45*identity(:,2) + 0.25*(1-identity(:,1).^2);
 
 % Hold the scene fixed while comparing the three ways of displaying it.
-drawScene(scene, 0);
+mglMetalSetRenderTarget(scene);
+drawScene(0);
+mglFlush();
 names = {'ordinary','identity','curved'};
 images = cell(1,3);
 for mode = 1:3
@@ -51,21 +58,33 @@ assert(images{3}(row,col,1) > 0.9 && reference(row,col,1) < 0.9, ...
     'Curved mesh did not place the fixation cross at the expected position.');
 fprintf('Identity RGBA max error: %g. Curved fixation check passed.\n', report.identityMaxError);
 
+mglMetalSetRenderTarget();
+meshes = {[], struct('xy',identity,'uv',uv,'triangles',faces), ...
+              struct('xy',curved,'uv',uv,'triangles',faces)};
 for mode = 1:3
+    if strcmp(presentation,'renderer')
+        mglSetDisplayWarp(meshes{mode});
+    end
     fprintf('Displaying %s mode.\n', names{mode});
     flushes = cell(1,framesPerMode);
     for frame = 1:framesPerMode
         phase = 2*pi*(frame-1)/framesPerMode;
-        drawScene(scene, phase);
-        mglMetalSetRenderTarget();
-        flushes{frame} = drawOutput(mode, scene, identity, curved, uv, faces);
+        if strcmp(presentation,'renderer')
+            drawScene(phase);
+            flushes{frame} = mglFlush();
+        else
+            mglMetalSetRenderTarget(scene);
+            drawScene(phase);
+            mglFlush();
+            mglMetalSetRenderTarget();
+            flushes{frame} = drawOutput(mode, scene, identity, curved, uv, faces);
+        end
     end
     report.flushes.(names{mode}) = [flushes{:}];
 end
 end
 
-function drawScene(scene, phase)
-mglMetalSetRenderTarget(scene);
+function drawScene(phase)
 mglClearScreen(0.05);
 ticks = -0.75:0.25:0.75;
 edge = 0.95*ones(size(ticks));
@@ -76,7 +95,6 @@ mglFillRect(-0.88, -0.85, [0.10 0.12], [0 0 1]);
 mglFillRect( 0.88, -0.85, [0.10 0.12], [1 1 0]);
 mglMetalLines([-0.06 0], [0 -0.10], [0.06 0], [0 0.10], 0.025, [1 1 1]');
 mglFillOval(0.72*cos(phase), 0.46*sin(phase), [0.045 0.09], [1 0 1]);
-mglFlush();
 end
 
 function flush = drawOutput(mode, scene, identity, curved, uv, faces)

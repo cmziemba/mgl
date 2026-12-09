@@ -30,6 +30,7 @@
 		4D5882B2285A89FD005DDF00 /* mglCommandModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D5882B1285A89FD005DDF00 /* mglCommandModel.swift */; };
 		4D5F729D2B45B07600B4DA29 /* mglCreateTextureCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D5F729C2B45B07600B4DA29 /* mglCreateTextureCommand.swift */; };
 		4D5F729F2B45B6C000B4DA29 /* mglSetRenderTargetCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D5F729E2B45B6C000B4DA29 /* mglSetRenderTargetCommand.swift */; };
+		AA0000272B45B6C000B4DA29 /* mglSetDisplayWarpCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000262B45B6C000B4DA29 /* mglSetDisplayWarpCommand.swift */; };
 		4D5F72A32B45CEFA00B4DA29 /* mglReadTextureCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D5F72A22B45CEFA00B4DA29 /* mglReadTextureCommand.swift */; };
 		4D5F72A52B45D25900B4DA29 /* mglDeleteTextureCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D5F72A42B45D25900B4DA29 /* mglDeleteTextureCommand.swift */; };
 		4D5F72A72B45D53500B4DA29 /* mglPingCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D5F72A62B45D53500B4DA29 /* mglPingCommand.swift */; };
@@ -110,6 +111,7 @@
 		4D5882B1285A89FD005DDF00 /* mglCommandModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = mglCommandModel.swift; sourceTree = "<group>"; };
 		4D5F729C2B45B07600B4DA29 /* mglCreateTextureCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = mglCreateTextureCommand.swift; sourceTree = "<group>"; };
 		4D5F729E2B45B6C000B4DA29 /* mglSetRenderTargetCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = mglSetRenderTargetCommand.swift; sourceTree = "<group>"; };
+		AA0000262B45B6C000B4DA29 /* mglSetDisplayWarpCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = mglSetDisplayWarpCommand.swift; sourceTree = "<group>"; };
 		4D5F72A22B45CEFA00B4DA29 /* mglReadTextureCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = mglReadTextureCommand.swift; sourceTree = "<group>"; };
 		4D5F72A42B45D25900B4DA29 /* mglDeleteTextureCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = mglDeleteTextureCommand.swift; sourceTree = "<group>"; };
 		4D5F72A62B45D53500B4DA29 /* mglPingCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = mglPingCommand.swift; sourceTree = "<group>"; };
@@ -200,6 +202,7 @@
 				4DCD58482B36178E00E08547 /* mglSetClearColorCommand.swift */,
 				4D5F729C2B45B07600B4DA29 /* mglCreateTextureCommand.swift */,
 				4D5F729E2B45B6C000B4DA29 /* mglSetRenderTargetCommand.swift */,
+				AA0000262B45B6C000B4DA29 /* mglSetDisplayWarpCommand.swift */,
 				4D5F72A22B45CEFA00B4DA29 /* mglReadTextureCommand.swift */,
 				4D5F72A42B45D25900B4DA29 /* mglDeleteTextureCommand.swift */,
 				4D5F72A62B45D53500B4DA29 /* mglPingCommand.swift */,
@@ -454,6 +457,7 @@
 				4D5619112762A8F4009AB2E2 /* mglLocalClient.swift in Sources */,
 				4D5F72BD2B45E62900B4DA29 /* mglSelectStencilCommand.swift in Sources */,
 				4D5F729F2B45B6C000B4DA29 /* mglSetRenderTargetCommand.swift in Sources */,
+				AA0000272B45B6C000B4DA29 /* mglSetDisplayWarpCommand.swift in Sources */,
 				4D5782DB2B4755010050EF81 /* mglArcsConmmand.swift in Sources */,
 				4D5F72B12B45DAE800B4DA29 /* mglGetWindowFrameInDisplayCommand.swift in Sources */,
 				4D5F72A92B45D60B00B4DA29 /* mglDrainSystemEventsCommand.swift in Sources */,

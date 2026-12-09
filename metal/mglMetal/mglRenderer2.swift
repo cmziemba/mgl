@@ -78,6 +78,7 @@ class mglRenderer2: NSObject {
     
     // Persistent depth/stencil storage for the CAMetalDisplayLink path.
     // Recreated when the drawable dimensions or depth/stencil format change.
+    var displayWarp: mglDisplayWarp?
     private var onscreenDepthStencilTexture: MTLTexture?
 
     init(logger: mglLogger, metalView: MTKView, commandInterface: mglCommandInterface) {
@@ -419,6 +420,19 @@ extension mglRenderer2: MTKViewDelegate {
         // Timestamp attachment configuration is safe to repeat each pass.
         setUpRenderPassGpuTimestamps(renderPassDescriptor: renderPassDescriptor)
         
+        // Snapshot the warp for this frame. Configuration received during drawing
+        // takes effect when the following frame begins. Explicit render targets bypass it.
+        let frameWarp = drawable == nil ? nil : displayWarp
+        if let warp = frameWarp, let destination = drawable?.texture {
+            guard let scene = warp.prepareScene(width: destination.width, height: destination.height,
+                                              format: destination.pixelFormat, logger: logger) else {
+                commandInterface.done(command: command, success: false)
+                return
+            }
+            renderPassDescriptor.colorAttachments[0].texture = scene
+            renderPassDescriptor.colorAttachments[0].storeAction = .store
+        }
+
         // The command buffer and render encoder are how we instruct the GPU to draw things on each frame.
         guard let commandBuffer = commandQueue.makeCommandBuffer(),
               let renderEncoder = commandBuffer.makeRenderCommandEncoder(descriptor: renderPassDescriptor) else {
@@ -426,6 +440,16 @@ extension mglRenderer2: MTKViewDelegate {
             commandInterface.done(command: command, success: false)
             return
         }
+        func endScene() -> Bool {
+            renderEncoder.endEncoding()
+            guard let warp = frameWarp, let destination = drawable?.texture else { return true }
+            if warp.encode(commandBuffer: commandBuffer, destination: destination) { return true }
+            logger.error(component: "mglRenderer2", details: "Could not encode output warp.")
+            commandInterface.done(command: command, success: false)
+            commandBuffer.commit()
+            return false
+        }
+
         depthStencilState.configureRenderEncoder(renderEncoder: renderEncoder)
         
         // Attach our view transform to the same location expected by all vertex shaders (our convention).
@@ -456,7 +480,7 @@ extension mglRenderer2: MTKViewDelegate {
                 commandInterface.done(command: command, success: false)
                 renderEncoder.endEncoding()
                 colorRenderingState.finishDrawing(commandBuffer: commandBuffer, drawable: drawable)
-                if let drawable = drawable { commandBuffer.present(drawable) }
+                if frameWarp == nil, let drawable = drawable { commandBuffer.present(drawable) }
                 commandBuffer.commit()
                 return
             }
@@ -467,7 +491,7 @@ extension mglRenderer2: MTKViewDelegate {
             // We have special case for "repeating" commands which draw across multiple frames.
             if command.framesRemaining > 0 {
                 // Done adding drawing commands for this frame.
-                renderEncoder.endEncoding()
+                guard endScene() else { return }
                 
                 // If supported by OS and GPU, resolve pipeline stage timestamps gethered during the render pass.
                 resolveRenderPassGpuTimestamps(commandBuffer: commandBuffer, command: command)
@@ -518,7 +542,7 @@ extension mglRenderer2: MTKViewDelegate {
                     commandInterface.done(command: command, success: false)
                     renderEncoder.endEncoding()
                     colorRenderingState.finishDrawing(commandBuffer: commandBuffer, drawable: drawable)
-                    if let drawable = drawable { commandBuffer.present(drawable) }
+                    if frameWarp == nil, let drawable = drawable { commandBuffer.present(drawable) }
                     commandBuffer.commit()
                     return
                 }
@@ -529,7 +553,7 @@ extension mglRenderer2: MTKViewDelegate {
                 commandInterface.done(command: command, success: false)
                 renderEncoder.endEncoding()
                 colorRenderingState.finishDrawing(commandBuffer: commandBuffer, drawable: drawable)
-                if let drawable = drawable { commandBuffer.present(drawable) }
+                if frameWarp == nil, let drawable = drawable { commandBuffer.present(drawable) }
                 commandBuffer.commit()
                 return
             }
@@ -544,7 +568,7 @@ extension mglRenderer2: MTKViewDelegate {
         command.framesRemaining -= 1
         
         // Done adding drawing commands for this frame.
-        renderEncoder.endEncoding()
+        guard endScene() else { return }
         
         // If supported by OS and GPU, resolve pipeline stage timestamps gethered during the render pass.
         resolveRenderPassGpuTimestamps(commandBuffer: commandBuffer, command: command)

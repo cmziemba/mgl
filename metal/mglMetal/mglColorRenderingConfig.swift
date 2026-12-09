@@ -653,7 +653,7 @@ private func arcsPipelineStateDescriptor(
 
 // Create the config for drawing with our mgl "textures" shaders.
 // This depends on whether we're rendering to screen or to offscreen texture.
-private func bltTexturePipelineStateDescriptor(
+func bltTexturePipelineStateDescriptor(
     colorPixelFormat:  MTLPixelFormat,
     depthPixelFormat:  MTLPixelFormat,
     stencilPixelFormat:  MTLPixelFormat,

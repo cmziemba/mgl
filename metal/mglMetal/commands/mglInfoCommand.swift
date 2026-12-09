@@ -118,6 +118,12 @@ class mglInfoCommand : mglCommand {
             return false
         }
         
+        // Advertise the wire code so clients can detect older renderer builds safely.
+        _ = commandInterface.writeCommand(data: mglSendString)
+        _ = commandInterface.writeString(data: "commands.setDisplayWarp")
+        _ = commandInterface.writeCommand(data: mglSendDouble)
+        _ = commandInterface.writeDouble(data: Double(mglSetDisplayWarp.rawValue))
+
         // send GPU name
         _ = commandInterface.writeCommand(data: mglSendString)
         _ = commandInterface.writeString(data: "gpu.name")
